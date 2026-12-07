@@ -18,6 +18,7 @@ import {
   type PaletteSource,
 } from "./palette";
 import { type ResolvedSurface } from "./pattern";
+import { styleVariantCss } from "./variants";
 import {
   DEFAULT_FONT_PAIR,
   DEFAULT_MONO_FONT,
@@ -183,6 +184,7 @@ article.post h1{font-size:34px;margin:8px 0 6px}
 .hero img{display:block;width:100%;border-radius:var(--radius)}
 /* post body typography */
 .post-body{margin-top:22px}
+article.post{overflow-wrap:break-word}
 .post-body h2{margin-top:34px;font-size:26px}
 .post-body h3{margin-top:26px;font-size:21px}
 .post-body p,.post-body ul,.post-body ol{margin:0 0 var(--space)}
@@ -396,6 +398,9 @@ function optionalCss(theme: ThemeCssInput, surface: ResolvedSurface): string {
   parts.push(...colorRoleCss(theme, surface));
   // v0.7.0 fidelity keys: [] when none is set (byte-identical to v0.6.1).
   parts.push(...fidelityCss(theme, surface));
+  // v0.10.0 style variants: [] when every key is at its default. Last, so a
+  // chosen variant wins over the base rule for the same piece.
+  parts.push(...styleVariantCss(theme));
 
   // The base stylesheet already ends with one newline, so a single leading
   // newline here yields exactly one blank-line separator (the block style used

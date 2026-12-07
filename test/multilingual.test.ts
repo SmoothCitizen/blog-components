@@ -32,6 +32,7 @@ import { isSafeNavHref, parseTheme } from "../src/theme/schema";
 import { htmlAttributes, LanguageSwitch, SiteHeader } from "../src/components/chrome";
 import { PostArticle, PostList } from "../src/components/posts";
 import type { SiteConfig } from "../src/site/schema";
+import { withoutWrapRule } from "./helpers/wrap-rule";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const read = (name: string) => readFileSync(join(fixtures, name), "utf8");
@@ -81,7 +82,7 @@ describe("v0.3.1 byte-compatibility", () => {
   it("SiteHeader + themeCss are byte-identical to the captured v0.3.1 output", () => {
     const theme = parseTheme(config031);
     expect(render(createElement(SiteHeader, { theme, classPrefix: "exr" }))).toBe(read("v0_3_1-header.txt"));
-    expect(themeCss(theme)).toBe(read("v0_3_1-themecss.txt"));
+    expect(withoutWrapRule(themeCss(theme))).toBe(read("v0_3_1-themecss.txt"));
   });
 
   it("a config with no v0.4.0 keys emits none of the v0.4.0 CSS/markup markers", () => {

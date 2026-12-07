@@ -107,6 +107,18 @@ export {
   DIVIDER_STYLES,
   HEADING_CASE_SCOPES,
   DEFAULT_WASH_ANGLE,
+  // v0.10.0
+  SUMMARY_STYLES,
+  AUTHOR_BOX_STYLES,
+  FAQ_STYLES,
+  INDEX_PREVIEWS,
+  INDEX_INTROS,
+  READ_MORE_STYLES,
+  SUMMARY_HEADING_MAX,
+  SUMMARY_HEADING_LANGS_MAX,
+  READ_MORE_LABEL_MAX,
+  parseSummaryHeading,
+  summaryHeadingFor,
 } from "./theme/schema";
 export type {
   LayoutVariant,
@@ -163,6 +175,13 @@ export type {
   DescriptionStyle,
   DividerStyle,
   HeadingCaseScope,
+  SummaryStyle,
+  SummaryHeading,
+  AuthorBoxStyle,
+  FaqStyle,
+  IndexPreview,
+  IndexIntro,
+  ReadMoreStyle,
 } from "./theme/schema";
 export {
   FONT_PAIRS,
@@ -190,6 +209,7 @@ export {
   PATTERN_IMAGE_OPACITY,
 } from "./theme/fidelity";
 export type { PostHeaderMode } from "./theme/fidelity";
+export { styleVariantCss } from "./theme/variants";
 export { classer, prefixStylesheet } from "./theme/classes";
 export { derivePalette, contrastRatio, guardAccent, normalizeHex, paletteCssVars, AA_CONTRAST } from "./theme/palette";
 
@@ -213,6 +233,7 @@ export {
   languagesPresent,
   postsInLanguage,
   defaultBackLabel,
+  defaultReadMoreLabel,
 } from "./content/languages";
 export type { Direction } from "./content/languages";
 export type { BodyFormat, FaqItem, HreflangAlternate, Post, PostFrontmatter, PostStatus } from "./content/types";
@@ -229,7 +250,15 @@ export {
   TABLE_MIN_COLUMN_EM,
 } from "./content/markdown";
 export type { MarkdownBlock, TableAlign } from "./content/markdown";
-export { stripLeadingBodyHeadline } from "./content/html-body";
+export { stripLeadingBodyHeadline, withSummaryHeading } from "./content/html-body";
+export {
+  postPreviewImage,
+  parseCoverFocus,
+  isOwnPostImage,
+  PREVIEW_FALLBACK_WIDTH,
+  PREVIEW_FALLBACK_HEIGHT,
+} from "./content/post-image";
+export type { PostPreviewImage } from "./content/post-image";
 export { readingMinutes, bodyText, WORDS_PER_MINUTE, CJK_CHARS_PER_MINUTE } from "./content/reading-time";
 export {
   aboutPageMarkdown,
@@ -271,6 +300,7 @@ export {
   PostList,
   PostCards,
   PostNumbered,
+  PostPreviewList,
 } from "./components/posts";
 export type { PostTheme } from "./components/posts";
 

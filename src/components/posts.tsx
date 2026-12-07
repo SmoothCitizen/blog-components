@@ -17,14 +17,18 @@ import {
   META_POSITIONS,
   META_SEPARATORS,
   POST_META_LAYOUTS,
+  READ_MORE_STYLES,
+  summaryHeadingFor,
+  type IndexPreview,
   type MetaSeparator,
   type ThemeConfig,
   type ThemeHero,
 } from "../theme/schema";
 import { formatDisplayDate } from "../util";
-import { defaultBackLabel, postLang } from "../content/languages";
+import { defaultBackLabel, defaultReadMoreLabel, postLang } from "../content/languages";
 import { MarkdownBody, resolveBodyFormat } from "../content/markdown";
-import { stripLeadingBodyHeadline } from "../content/html-body";
+import { stripLeadingBodyHeadline, withSummaryHeading } from "../content/html-body";
+import { postPreviewImage } from "../content/post-image";
 import { readingMinutes } from "../content/reading-time";
 import { LanguageSwitch, type LanguageSwitchEntry } from "./chrome";
 import { PaidPlacementCallout, showPaidPlacement } from "./disclosure";
@@ -72,9 +76,13 @@ function bylinePrefix(theme: PostTheme | undefined): string {
 // typography is identical.
 export function PostBody({
   post,
+  summaryHeading = null,
   classPrefix = "",
 }: {
   post: Pick<Post, "html" | "frontmatter">;
+  // v0.10.0: a label placed at the top of the body's summary block (HTML
+  // bodies only — see `withSummaryHeading`). null = no label, as before.
+  summaryHeading?: string | null;
   classPrefix?: string;
 }) {
   const c = classer(classPrefix);
@@ -88,7 +96,8 @@ export function PostBody({
   }
   // Drop the body's own leading headline so it does not duplicate the post
   // page's <h1> title block (markdown bodies are untouched — see the helper).
-  return <div className={c("post-body")} dangerouslySetInnerHTML={{ __html: stripLeadingBodyHeadline(post.html) }} />;
+  const html = withSummaryHeading(stripLeadingBodyHeadline(post.html), summaryHeading);
+  return <div className={c("post-body")} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 // The post's display date in the theme's `date_format`, in the post's own
@@ -372,6 +381,30 @@ export function PostIndex({
   classPrefix?: string;
 }) {
   const c = classer(classPrefix);
+  // v0.10.0 `index_preview`: an image preview per post instead of the plain
+  // list. Absent / "none" = the list exactly as before.
+  const preview = pick(INDEX_PREVIEW_MODES, theme.index_preview, "none");
+  const list =
+    preview === "none" ? (
+      <PostList posts={posts} site={site} theme={theme} classPrefix={classPrefix} />
+    ) : (
+      <PostPreviewList posts={posts} site={site} theme={theme} preview={preview} classPrefix={classPrefix} />
+    );
+  // v0.10.0 `index_intro: "none"`: no visible heading, hero or rule — the
+  // posts start straight under the header. The page keeps its one <h1> (the
+  // brand name, as on the default index), visually hidden.
+  if (theme.index_intro === "none") {
+    return (
+      <>
+        <h1 className={c("visually-hidden")}>
+          {page > 1 ? `${theme.brand_name} — page ${page}` : theme.brand_name}
+        </h1>
+        <IndexLabel label={theme.index_label} classPrefix={classPrefix} />
+        {list}
+        <Pagination page={page} totalPages={totalPages} classPrefix={classPrefix} />
+      </>
+    );
+  }
   // The hero (v0.5.0) opens page 1 only, and its title IS the page's single
   // <h1> — the brand-name heading is not emitted alongside it. Later pages (and
   // a theme with no hero) keep the brand-name heading exactly as before.
@@ -381,7 +414,7 @@ export function PostIndex({
       <>
         <IndexHero hero={hero} classPrefix={classPrefix} />
         <IndexLabel label={theme.index_label} classPrefix={classPrefix} />
-        <PostList posts={posts} site={site} theme={theme} classPrefix={classPrefix} />
+        {list}
         <Pagination page={page} totalPages={totalPages} classPrefix={classPrefix} />
       </>
     );
@@ -394,9 +427,89 @@ export function PostIndex({
       </h1>
       <hr className={c("accent-rule")} />
       <IndexLabel label={theme.index_label} classPrefix={classPrefix} />
-      <PostList posts={posts} site={site} theme={theme} classPrefix={classPrefix} />
+      {list}
       <Pagination page={page} totalPages={totalPages} classPrefix={classPrefix} />
     </>
+  );
+}
+
+const INDEX_PREVIEW_MODES: readonly IndexPreview[] = ["none", "full_image", "fade_image", "thumb_left"];
+
+// The list modifier class per preview mode (styled in theme/variants.ts).
+const PREVIEW_CLASS: Readonly<Record<Exclude<IndexPreview, "none">, string>> = {
+  full_image: "post-previews-full",
+  fade_image: "post-previews-fade",
+  thumb_left: "post-previews-thumb",
+};
+
+// The index preview list (v0.10.0 `index_preview`). Each post renders the SAME
+// text block as the plain list — title link, byline, excerpt — plus a
+// "Read more" link, with the post's preview image (`postPreviewImage`) above it
+// (`full_image`, `fade_image`) or beside it (`thumb_left`). A post with no
+// image renders the text block alone (no empty image box).
+//
+// The image link repeats the title link's destination, so it is pointer-only:
+// out of the tab order and hidden from assistive tech (alt=""), never a second,
+// unnamed link. The "Read more" link carries the post title as visually hidden
+// text so every link has a distinct accessible name. Only the first image loads
+// eagerly (it is likely in the first screen); the rest are lazy.
+export function PostPreviewList({
+  posts,
+  site,
+  theme,
+  preview,
+  classPrefix = "",
+}: {
+  posts: readonly Post[];
+  site: PostListSite;
+  theme?: PostTheme;
+  preview: Exclude<IndexPreview, "none">;
+  classPrefix?: string;
+}) {
+  const c = classer(classPrefix);
+  if (posts.length === 0) return <p className={c("empty")}>No posts yet.</p>;
+  const moreStyle = pick(READ_MORE_STYLES, theme?.index_read_more_style, "text");
+  const customLabel = typeof theme?.index_read_more_label === "string" && theme.index_read_more_label ? theme.index_read_more_label : null;
+  return (
+    <ul className={c("post-list", "post-previews", PREVIEW_CLASS[preview])}>
+      {posts.map((post, i) => {
+        const fm = post.frontmatter;
+        const href = postPathFor(post, site.language);
+        const image = postPreviewImage(post);
+        const label = customLabel ?? defaultReadMoreLabel(postLang(post, site.language));
+        return (
+          <li key={post.slug} className={c("post-preview", image ? "post-preview-has-image" : "")}>
+            {image ? (
+              <a className={c("post-preview-media")} href={href} tabIndex={-1} aria-hidden="true">
+                <img
+                  className={c("post-preview-image")}
+                  src={image.src}
+                  alt=""
+                  width={image.width}
+                  height={image.height}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  style={image.focus ? { objectPosition: image.focus } : undefined}
+                />
+              </a>
+            ) : null}
+            <div className={c("post-preview-text")}>
+              <h2>
+                <a href={href}>{fm.title}</a>
+              </h2>
+              <Byline post={post} site={site} theme={theme} classPrefix={classPrefix} />
+              {fm.description ? <p className={c("excerpt")}>{fm.description}</p> : null}
+              <p className={c("post-preview-more")}>
+                <a className={c("read-more", `read-more-${moreStyle}`)} href={href}>
+                  {label}
+                  <span className={c("visually-hidden")}>: {fm.title}</span>
+                </a>
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -576,7 +689,11 @@ export function PostArticle({
           <img src={fm.coverImage} alt={fm.coverImageAlt ?? ""} />
         </figure>
       ) : null}
-      <PostBody post={post} classPrefix={classPrefix} />
+      <PostBody
+        post={post}
+        summaryHeading={summaryHeadingFor(theme?.summary_heading, postLang(post, site.language))}
+        classPrefix={classPrefix}
+      />
       <FaqBlock items={fm.faq} classPrefix={classPrefix} />
     </article>
   );

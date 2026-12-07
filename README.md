@@ -321,6 +321,61 @@ reads on dark and light surfaces alike.
 }
 ```
 
+### v0.10.0 keys — style variants for repeated post pieces (all optional)
+
+The summary block, the author box and the FAQ block keep ONE shared markup on every blog (the
+summary stays `<section class="key-takeaways">`, the FAQ keeps its `<h2>` + `<dl>`, the FAQ /
+Article / LocalBusiness JSON-LD is untouched); each blog only picks how they look. The index can
+show an image preview per post. Every default is the v0.9.0 look: a blog that sets none of these
+keys renders the same markup and the same stylesheet as v0.9.0, except for the one always-on
+wrap rule below.
+
+| Key | Values (default first) | Notes |
+|---|---|---|
+| `summary_style` | `"box"` \| `"left_rule"` \| `"tinted"` \| `"plain"` | The key-takeaways block at the top of a post body. `box`: accent tint + accent-line border (as before). `left_rule`: an accent bar on the start side, no box. `tinted`: the neutral panel colour, no visible border (same box size). `plain`: no box at all. |
+| `summary_heading` | text ≤ 40 chars, or `{ "<lang>": text, … }` (≤ 20 languages) | A small label at the top of the summary block (e.g. `In short`, `At a glance`). A map picks the post's language (`pt-br`, then `pt`); a language with no entry gets no label. Rendered as a paragraph (`p.key-takeaways-heading`), not a heading element, so the page's heading outline does not change. Unset = no label. |
+| `author_box_style` | `"plain"` \| `"card"` \| `"inline"` | The author box at the end of a generated body (`aside.author-box`). `plain`: the body's own paragraphs, unstyled (as before). `card`: a bordered panel. `inline`: one line under a hairline, the update date beside the byline. |
+| `faq_style` | `"rules"` \| `"cards"` | The FAQ block (`.post-faq`, in the body or from `FaqBlock`). `rules`: a hairline between items (as before). `cards`: each question and answer in its own panel. |
+| `index_preview` | `"none"` \| `"full_image"` \| `"fade_image"` \| `"thumb_left"` | An image preview per post on the index (`PostIndex`). `full_image`: the image above the text. `fade_image`: the image fades into the page background and the title starts inside the fade. `thumb_left`: a square thumbnail in a left column (88px on phones, 140px from 640px). Each preview keeps the list's text block (title link, byline, excerpt) and adds a "Read more" link. |
+| `index_read_more_style` | `"text"` \| `"pill"` \| `"caps"` | The preview's "Read more" link: a bold link, an outlined pill in the heading font, or small uppercase underlined text in the body font. |
+| `index_read_more_label` | text ≤ 30 chars | Overrides the link label. Unset = by the post's language: `Read more` (en), `Leer más` (es), `続きを読む` (ja), `Lire la suite` (fr), `Weiterlesen` (de), `Leia mais` (pt), else English (`defaultReadMoreLabel`). |
+| `index_intro` | `"heading_and_description"` \| `"none"` | `heading_and_description`: the index opens as before (the hero when one is set, else the brand-name heading and rule). `none`: no visible heading, hero or rule — the posts start under the header; the page keeps its one `<h1>` (the brand name), visually hidden. |
+
+**Preview image.** `postPreviewImage(post)` finds it at build time: the frontmatter `coverImage`
+when set, else the first figure image in the body inside the post's own folder
+(`/images/posts/<slug>/…`, an HTML `<figure><img>` or a standalone markdown `![alt](src)`).
+Remote images and images from other folders never count. A post with no image renders the text
+block alone (no empty box). A per-post `coverFocus` frontmatter key sets the crop point
+(`"50% 30%"`, or keywords like `"center top"`; anything else is ignored). The image keeps a fixed
+aspect ratio with its `width`/`height` attributes, so nothing moves when it loads; only the first
+image loads eagerly. The image link repeats the title link, so it is out of the tab order and
+hidden from assistive tech; the "Read more" link carries the post title as visually hidden text,
+so every link has its own accessible name.
+
+**Long words wrap (always on).** Every stylesheet now carries
+`article.post{overflow-wrap:break-word}`: a long unbroken word or a bare URL in a post wraps
+instead of making the page scroll sideways on a phone. Text that fits is laid out exactly as
+before; preformatted code keeps its own horizontal scroll.
+
+All colours are surface / accent tokens, so every variant works on light and dark surfaces;
+nothing animates and nothing needs JavaScript. `npm run test:visual` builds a small fixture site
+with every variant on a light and a dark surface and checks it in Chromium (no sideways scroll at
+320px, no layout shift, one `<h1>`, link names); set `VISUAL_OUT=<dir>` to save screenshots at
+375px and 1280px. It needs Chromium once: `npx playwright install chromium`.
+
+```json
+{
+  "brand_name": "Example Blog",
+  "summary_style": "left_rule",
+  "summary_heading": { "en": "In short", "ja": "要点" },
+  "author_box_style": "card",
+  "faq_style": "cards",
+  "index_preview": "fade_image",
+  "index_read_more_style": "pill",
+  "index_intro": "none"
+}
+```
+
 ### Markdown bodies
 
 `MarkdownBody` covers `#`–`###` headings, paragraphs, `- ` lists, `[text](href)` links, `**bold**`,

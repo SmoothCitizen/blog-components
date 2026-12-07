@@ -187,6 +187,31 @@ export type DescriptionStyle = "normal" | "italic";
 export type DividerStyle = "accent" | "none" | "line" | "ticks" | "cross";
 export type HeadingCaseScope = "all" | "display";
 
+// v0.10.0 style variants. Each repeated post piece keeps ONE shared markup
+// (and its structured data) on every blog; only its look is chosen here, so
+// the same piece need not look identical on every site. Every default is the
+// v0.9.0 look, so a config that sets none renders byte-identically (the one
+// exception is the always-on long-word wrap rule; see css.ts).
+//   - `summary_style`: the key-takeaways block at the top of a post body.
+//   - `summary_heading`: an optional label inside that block (plain text, or a
+//     map of language code -> text); unset = no label, as before.
+//   - `author_box_style`: the author box at the end of a post body.
+//   - `faq_style`: the FAQ block (body and `FaqBlock`).
+//   - `index_preview`: an image preview per post on the index (`none` = the
+//     plain list); `index_read_more_style` / `index_read_more_label` style and
+//     name the preview's "Read more" link.
+//   - `index_intro`: the index's visible heading (`none` keeps one H1, visually
+//     hidden).
+export type SummaryStyle = "box" | "left_rule" | "tinted" | "plain";
+export type AuthorBoxStyle = "plain" | "card" | "inline";
+export type FaqStyle = "rules" | "cards";
+export type IndexPreview = "none" | "full_image" | "fade_image" | "thumb_left";
+export type IndexIntro = "heading_and_description" | "none";
+export type ReadMoreStyle = "text" | "pill" | "caps";
+// Plain text for every language, or language code -> text (lower-case keys,
+// e.g. { "en": "In short", "ja": "要点" }); null = no label.
+export type SummaryHeading = string | Readonly<Record<string, string>> | null;
+
 // A two-colour soft gradient behind the index hero and the post header. Both
 // colours are strict hexes here, re-normalized and mixed into the surface
 // (stepped down until the text keeps its contrast) in css.ts.
@@ -337,6 +362,16 @@ export interface ThemeConfig {
   //     POST_BACK_LABEL_MAX); null = the label for the post's language.
   post_back_link: boolean;
   post_back_label: string | null;
+  // v0.10.0 style variants (see the SummaryStyle comment above).
+  summary_style: SummaryStyle;
+  summary_heading: SummaryHeading;
+  author_box_style: AuthorBoxStyle;
+  faq_style: FaqStyle;
+  index_preview: IndexPreview;
+  index_intro: IndexIntro;
+  index_read_more_style: ReadMoreStyle;
+  // null = the label for the post's language (`defaultReadMoreLabel`).
+  index_read_more_label: string | null;
 }
 
 export const LAYOUT_VARIANTS: readonly LayoutVariant[] = ["journal", "grid", "minimal"];
@@ -435,6 +470,16 @@ export const DESCRIPTION_STYLES: readonly DescriptionStyle[] = ["normal", "itali
 export const DIVIDER_STYLES: readonly DividerStyle[] = ["accent", "none", "line", "ticks", "cross"];
 export const HEADING_CASE_SCOPES: readonly HeadingCaseScope[] = ["all", "display"];
 export const DEFAULT_WASH_ANGLE = 135;
+// v0.10.0
+export const SUMMARY_STYLES: readonly SummaryStyle[] = ["box", "left_rule", "tinted", "plain"];
+export const AUTHOR_BOX_STYLES: readonly AuthorBoxStyle[] = ["plain", "card", "inline"];
+export const FAQ_STYLES: readonly FaqStyle[] = ["rules", "cards"];
+export const INDEX_PREVIEWS: readonly IndexPreview[] = ["none", "full_image", "fade_image", "thumb_left"];
+export const INDEX_INTROS: readonly IndexIntro[] = ["heading_and_description", "none"];
+export const READ_MORE_STYLES: readonly ReadMoreStyle[] = ["text", "pill", "caps"];
+export const SUMMARY_HEADING_MAX = 40;
+export const SUMMARY_HEADING_LANGS_MAX = 20;
+export const READ_MORE_LABEL_MAX = 30;
 
 const optionalString = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
@@ -745,7 +790,46 @@ export function parseTheme(raw: unknown): ThemeConfig {
     // v0.9.0
     post_back_link: t.post_back_link === true,
     post_back_label: boundedText(t.post_back_label, POST_BACK_LABEL_MAX),
+    // v0.10.0
+    summary_style: oneOf(SUMMARY_STYLES, t.summary_style, "box"),
+    summary_heading: parseSummaryHeading(t.summary_heading),
+    author_box_style: oneOf(AUTHOR_BOX_STYLES, t.author_box_style, "plain"),
+    faq_style: oneOf(FAQ_STYLES, t.faq_style, "rules"),
+    index_preview: oneOf(INDEX_PREVIEWS, t.index_preview, "none"),
+    index_intro: oneOf(INDEX_INTROS, t.index_intro, "heading_and_description"),
+    index_read_more_style: oneOf(READ_MORE_STYLES, t.index_read_more_style, "text"),
+    index_read_more_label: boundedText(t.index_read_more_label, READ_MORE_LABEL_MAX),
   };
+}
+
+// A language key in a `summary_heading` map: a BCP-47-ish code (`en`, `ja`,
+// `pt-br`), lower-cased. Anything else is dropped.
+const LANG_KEY_RE = /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/;
+
+// `summary_heading` (v0.10.0): plain text (<= SUMMARY_HEADING_MAX) for every
+// language, or an object of language code -> text, each entry validated on its
+// own and capped at SUMMARY_HEADING_LANGS_MAX. Nothing valid -> null (no label).
+export function parseSummaryHeading(value: unknown): SummaryHeading {
+  if (typeof value === "string") return boundedText(value, SUMMARY_HEADING_MAX);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const out: Record<string, string> = {};
+  for (const [rawKey, rawText] of Object.entries(value as Record<string, unknown>)) {
+    const key = rawKey.trim().toLowerCase();
+    const text = boundedText(rawText, SUMMARY_HEADING_MAX);
+    if (!LANG_KEY_RE.test(key) || !text) continue;
+    out[key] = text;
+    if (Object.keys(out).length >= SUMMARY_HEADING_LANGS_MAX) break;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+// The summary label for one page language: the plain text, else the exact
+// language entry, else its base language (`pt-br` -> `pt`); null = no label.
+export function summaryHeadingFor(heading: SummaryHeading | undefined, lang: string): string | null {
+  if (!heading) return null;
+  if (typeof heading === "string") return heading;
+  const key = lang.trim().toLowerCase();
+  return heading[key] ?? heading[key.split("-")[0] ?? ""] ?? null;
 }
 
 // An integer in [min, max] (a numeric string is accepted); anything else null.

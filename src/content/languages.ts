@@ -116,6 +116,22 @@ export function defaultBackLabel(lang: string | null | undefined): string {
   return BACK_LABELS[baseLang(lang)] ?? BACK_LABELS.en ?? "All posts";
 }
 
+// The index preview's "Read more" link label (v0.10.0), by the post's
+// language; any other language falls back to English. The theme's
+// `index_read_more_label` overrides it.
+const READ_MORE_LABELS: Readonly<Record<string, string>> = {
+  en: "Read more",
+  es: "Leer más",
+  ja: "続きを読む",
+  fr: "Lire la suite",
+  de: "Weiterlesen",
+  pt: "Leia mais",
+};
+
+export function defaultReadMoreLabel(lang: string | null | undefined): string {
+  return READ_MORE_LABELS[baseLang(lang)] ?? READ_MORE_LABELS.en ?? "Read more";
+}
+
 // The live posts in one language (newest-first order is preserved from `live`).
 export function postsInLanguage(
   live: readonly Post[],

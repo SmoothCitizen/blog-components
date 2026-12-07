@@ -1,6 +1,6 @@
 {
   "name": "blog-components",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Shared, versioned design components for repo-per-customer blogs: layout chrome, post page, index, author pages, SEO metadata, JSON-LD, sitemap/RSS/robots, FAQ block, typography and the WCAG-guarded palette. Shipped as TypeScript source (the consuming Next.js app transpiles it), so a customer repo pins a tagged release as a git dependency with no build step and no registry auth.",
   "type": "module",
@@ -13,7 +13,8 @@
   "scripts": {
     "lint": "eslint src test --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:visual": "vitest run --config vitest.visual.config.ts"
   },
   "dependencies": {
     "gray-matter": "4.0.3"
@@ -29,6 +30,7 @@
     "eslint": "8.57.1",
     "eslint-config-next": "14.2.35",
     "next": "14.2.35",
+    "playwright": "1.48.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "typescript": "5.6.3",
