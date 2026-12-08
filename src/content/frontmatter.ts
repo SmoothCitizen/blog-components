@@ -3,6 +3,7 @@
 // schedule gate must never ship silently.
 
 import { POST_SCHEMA_VARIANTS, type PostSchemaVariant } from "../theme/schema";
+import { parseCoverFocus } from "./post-image";
 import type { BodyFormat, FaqItem, PostFrontmatter, PostStatus } from "./types";
 
 const STATUSES: readonly PostStatus[] = ["published", "scheduled"];
@@ -90,6 +91,7 @@ export function parseFrontmatter(raw: Record<string, unknown>, slug: string): Po
     faq: coerceFaq(raw.faq),
     coverImage,
     coverImageAlt,
+    coverFocus: parseCoverFocus(raw.coverFocus),
     // null when absent/unknown → the renderer auto-detects from the body
     // (`resolveBodyFormat`). An explicit "html"/"markdown" overrides detection.
     bodyFormat: BODY_FORMATS.find((v): v is BodyFormat => v === bodyFormat) ?? null,

@@ -1,6 +1,8 @@
 // Helpers for the HTML post body (the sanitized article HTML a generated post
 // ships, rendered verbatim by `PostBody`). The markdown renderer is untouched.
 
+import { escapeHtml } from "../util";
+
 // Generated bodies open with the article's own headline block —
 // `<article><header><h1>…</h1></header>…` — which repeats the <h1> the post page
 // already renders from the frontmatter title, so the page shows the headline
@@ -31,4 +33,20 @@ export function stripLeadingBodyHeadline(html: string): string {
   if (LEADING_CONTENT_RE.test(html.slice(0, match.index))) return html;
   const withoutHeadline = html.slice(0, match.index) + html.slice(match.index + match[0].length);
   return withoutHeadline.replace(EMPTY_HEADER_RE, "");
+}
+
+// v0.10.0 `summary_heading`: a short label at the top of the body's summary
+// block (`<section class="key-takeaways">`). It is a paragraph, not a heading
+// element, so the post's heading outline is unchanged; the class lives in the
+// body markup next to `key-takeaways`, so it is unprefixed like that class.
+// Only the FIRST summary block gets the label; a body with none is unchanged.
+const SUMMARY_OPEN_RE = /<section\b[^>]*\bclass\s*=\s*["'][^"']*\bkey-takeaways\b[^"']*["'][^>]*>/i;
+
+export function withSummaryHeading(html: string, heading: string | null | undefined): string {
+  const text = heading?.trim();
+  if (!text) return html;
+  const match = SUMMARY_OPEN_RE.exec(html);
+  if (!match) return html;
+  const end = match.index + match[0].length;
+  return `${html.slice(0, end)}<p class="key-takeaways-heading">${escapeHtml(text)}</p>${html.slice(end)}`;
 }

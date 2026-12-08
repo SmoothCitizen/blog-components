@@ -8,6 +8,50 @@ All notable changes to the blog components package. Versions follow
 - **major** — anything a pinned repo must adapt to (a required key, a renamed export,
   a changed file layout, a changed visibility rule).
 
+## [0.10.0] — 2026-12-08
+
+Style variants for the repeated post pieces, image previews on the index, an
+index option with no visible heading, and long words that wrap on phones.
+Minor: new optional theme keys, one optional frontmatter key, one optional
+`PostBody` prop and new exports; no key, prop default or export was removed or
+renamed. A config that sets none of the new keys renders the same markup as
+v0.9.0 and the same stylesheet plus ONE added rule (the wrap fix below) —
+asserted against the existing `v0_6_1`, `v0_5_0`, `v0_3_1` and `v0_2_0`
+fixtures (all untouched; the comparisons drop that one rule, and fail unless it
+is present exactly once).
+
+- **One markup, several looks.** The summary block, author box and FAQ block
+  keep their shared markup and structured data on every blog; each blog picks a
+  look in `config/theme.json`:
+  - `summary_style`: `box` (default) | `left_rule` | `tinted` | `plain`.
+  - `summary_heading`: an optional label inside the summary block — plain text
+    (≤ 40 chars) or a map of language code -> text. A paragraph, not a heading
+    element, so the heading outline is unchanged. New export
+    `withSummaryHeading`, `parseSummaryHeading`, `summaryHeadingFor`; new
+    optional `PostBody` prop `summaryHeading`.
+  - `author_box_style`: `plain` (default) | `card` | `inline`.
+  - `faq_style`: `rules` (default) | `cards`.
+- **Index previews.** `index_preview`: `none` (default) | `full_image` |
+  `fade_image` | `thumb_left`, with `index_read_more_style` (`text` | `pill` |
+  `caps`) and `index_read_more_label` (≤ 30 chars; default localized, new
+  export `defaultReadMoreLabel`). The image is the post's `coverImage`, else
+  the first figure image under `/images/posts/<slug>/` (new export
+  `postPreviewImage`); a post with no image shows the text block alone.
+  Optional frontmatter `coverFocus` sets the crop point (new export
+  `parseCoverFocus`). New component `PostPreviewList` (used by `PostIndex`).
+- **Index intro.** `index_intro`: `heading_and_description` (default) | `none`
+  (no visible heading, hero or rule; one visually hidden `<h1>`).
+- **Long words wrap.** `article.post{overflow-wrap:break-word}` in every
+  stylesheet, so a long unbroken word or a bare URL in a post no longer makes a
+  phone page scroll sideways. Text that fits lays out exactly as before.
+- **Visual checks.** `npm run test:visual` (Playwright, Chromium) builds a
+  fixture site with every variant on light and dark surfaces and checks no
+  sideways scroll at 320px, no layout shift, one `<h1>` per page and the
+  preview links' accessible names. Dev dependency `playwright` 1.48.0.
+- Every variant's CSS is emitted only when its key is set, uses surface /
+  accent tokens only (light and dark surfaces), has no animation and needs no
+  JavaScript. New export `styleVariantCss`.
+
 ## [0.9.0] — 2026-11-10
 
 An optional "back to all posts" link on the post page. Minor: one new optional

@@ -81,6 +81,10 @@ export interface PostFrontmatter {
   faq: FaqItem[];
   coverImage: string | null;
   coverImageAlt: string | null;
+  // v0.10.0: the crop point of the post's preview image on the index (a CSS
+  // `object-position`, e.g. "50% 30%"); null/absent = centred. Optional so a
+  // hand-built frontmatter object without it stays valid.
+  coverFocus?: string | null;
   // null = auto-detect from the body at render time (see `resolveBodyFormat`).
   bodyFormat: BodyFormat | null;
   paidBrands: string[];

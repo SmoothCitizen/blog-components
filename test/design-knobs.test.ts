@@ -36,6 +36,7 @@ import {
 } from "../src/theme/schema";
 import { formatDisplayDate } from "../src/util";
 import { SAMPLE_MARKDOWN, SAMPLE_POSTS, SAMPLE_SITE, SAMPLE_THEMES } from "./fixtures/v0_5_0-sample";
+import { withoutWrapRule } from "./helpers/wrap-rule";
 
 const FIXTURE: Record<string, string> = JSON.parse(
   readFileSync(new URL("./fixtures/v0_5_0-markup.json", import.meta.url), "utf8"),
@@ -69,7 +70,7 @@ describe("v0.5.0 byte-compatibility", () => {
       it(`${name} theme, ${label}: themeCss + every component's markup are unchanged`, () => {
         const theme = parseTheme(config);
         const p = theme.class_prefix;
-        expect(themeCss(theme)).toBe(FIXTURE[`${name}:themeCss`]);
+        expect(withoutWrapRule(themeCss(theme))).toBe(FIXTURE[`${name}:themeCss`]);
         expect(html(createElement(SiteHeader, { theme, classPrefix: p }))).toBe(FIXTURE[`${name}:header`]);
         expect(html(createElement(SiteFooter, { theme, year: 2026, classPrefix: p }))).toBe(FIXTURE[`${name}:footer`]);
         for (const page of [1, 2]) {
@@ -99,7 +100,7 @@ describe("v0.5.0 byte-compatibility", () => {
 
   it("the existing v0.2.0 / v0.3.1 fixtures still hold with explicit defaults", () => {
     const read = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), "utf8");
-    expect(themeCss(parseTheme({ brand_name: "Plain", layout_variant: "journal", ...EXPLICIT_DEFAULTS }))).toBe(
+    expect(withoutWrapRule(themeCss(parseTheme({ brand_name: "Plain", layout_variant: "journal", ...EXPLICIT_DEFAULTS })))).toBe(
       read("v0_2_0-themecss-plain.txt"),
     );
   });
