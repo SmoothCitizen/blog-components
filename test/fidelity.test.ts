@@ -29,6 +29,7 @@ import { formatDisplayDate } from "../src/util";
 import { SAMPLE_POSTS, SAMPLE_SITE, SAMPLE_THEMES } from "./fixtures/v0_5_0-sample";
 import { SAMPLE_THEMES_061 } from "./fixtures/v0_6_1-sample";
 import { withoutWrapRule } from "./helpers/wrap-rule";
+import { withoutRelatedPostsCss } from "./helpers/related-posts-css";
 
 const FIXTURE_061: Record<string, string> = JSON.parse(
   readFileSync(new URL("./fixtures/v0_6_1-markup.json", import.meta.url), "utf8"),
@@ -78,7 +79,7 @@ function renderAll(raw: Record<string, unknown>): Record<string, string> {
   const theme = parseTheme(raw);
   const p = theme.class_prefix;
   const out: Record<string, string> = {
-    themeCss: withoutWrapRule(themeCss(theme)),
+    themeCss: withoutRelatedPostsCss(withoutWrapRule(themeCss(theme))),
     header: html(createElement(SiteHeader, { theme, classPrefix: p })),
     footer: html(createElement(SiteFooter, { theme, year: 2026, classPrefix: p })),
     list: html(createElement(PostList, { posts, site, theme, classPrefix: p })),

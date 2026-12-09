@@ -304,6 +304,22 @@ function fontFormat(src: string): "woff2" | "woff" {
   return src.toLowerCase().endsWith(".woff2") ? "woff2" : "woff";
 }
 
+// The "Related posts" section (v0.11.0): a ruled block after the post, one
+// title link per row (a >= 44px tap target) with the date under it. Surface
+// and accent tokens only, so it follows the theme on light and dark surfaces.
+// On by default (`related_posts`), so it is the ONE block a config that sets
+// no new key adds; it only styles markup a page renders when it has related
+// links.
+export const RELATED_POSTS_CSS =
+  `/* related posts (v0.11.0) */\n` +
+  `.related-posts{margin:44px 0 0;padding-top:20px;border-top:1px solid var(--line)}\n` +
+  `.related-posts h2{font-size:22px;margin:0 0 8px}\n` +
+  `.related-posts ul{list-style:none;margin:0;padding:0}\n` +
+  `.related-posts li{padding:0 0 10px;border-bottom:1px solid var(--line)}\n` +
+  `.related-posts li:last-child{border-bottom:0}\n` +
+  `.related-posts .related-posts-link{display:inline-block;padding:10px 0 0;min-height:44px;font-family:var(--font-heading);font-weight:600;font-size:18px;line-height:1.35;overflow-wrap:anywhere}\n` +
+  `.related-posts .post-meta{display:block}`;
+
 // The nav-pill, logo-width and `bar` header rules (v0.3.0+), and the v0.6.0
 // design knobs. Each is emitted only when the theme opts into it; a config that
 // sets none of them produces "" (byte-identical stylesheet).
@@ -389,6 +405,10 @@ function optionalCss(theme: ThemeCssInput, surface: ResolvedSurface): string {
         `.post-back a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--meta,var(--muted));font-size:14px;text-decoration:none}\n` +
         `.post-back a:hover{color:var(--meta,var(--muted));text-decoration:underline}`,
     );
+  }
+
+  if (theme.related_posts !== "off") {
+    parts.push(RELATED_POSTS_CSS);
   }
 
   parts.push(...designKnobCss(theme, surface));

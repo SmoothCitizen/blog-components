@@ -186,6 +186,7 @@ export type PostMetaLayout = "classic" | "split";
 export type DescriptionStyle = "normal" | "italic";
 export type DividerStyle = "accent" | "none" | "line" | "ticks" | "cross";
 export type HeadingCaseScope = "all" | "display";
+export type RelatedPostsMode = "on" | "off";
 
 // v0.10.0 style variants. Each repeated post piece keeps ONE shared markup
 // (and its structured data) on every blog; only its look is chosen here, so
@@ -372,6 +373,11 @@ export interface ThemeConfig {
   index_read_more_style: ReadMoreStyle;
   // null = the label for the post's language (`defaultReadMoreLabel`).
   index_read_more_label: string | null;
+  // v0.11.0 — the "Related posts" section at the end of a post page (a
+  // parent's children, a child's parent + siblings; see content/related.ts).
+  // "on" (default) renders it when the page passes related links; "off" never
+  // renders it and drops its stylesheet block.
+  related_posts: RelatedPostsMode;
 }
 
 export const LAYOUT_VARIANTS: readonly LayoutVariant[] = ["journal", "grid", "minimal"];
@@ -465,6 +471,9 @@ export const CONTENT_WIDTH_MAX = 1100;
 export const POST_HEADER_EYEBROW_MAX = 40;
 // v0.9.0: the max length of a custom "back to all posts" label.
 export const POST_BACK_LABEL_MAX = 40;
+// v0.11.0: the "Related posts" section at the end of a post.
+export const RELATED_POSTS_MODES: readonly RelatedPostsMode[] = ["on", "off"];
+export const DEFAULT_RELATED_POSTS: RelatedPostsMode = "on";
 export const POST_META_LAYOUTS: readonly PostMetaLayout[] = ["classic", "split"];
 export const DESCRIPTION_STYLES: readonly DescriptionStyle[] = ["normal", "italic"];
 export const DIVIDER_STYLES: readonly DividerStyle[] = ["accent", "none", "line", "ticks", "cross"];
@@ -799,6 +808,8 @@ export function parseTheme(raw: unknown): ThemeConfig {
     index_intro: oneOf(INDEX_INTROS, t.index_intro, "heading_and_description"),
     index_read_more_style: oneOf(READ_MORE_STYLES, t.index_read_more_style, "text"),
     index_read_more_label: boundedText(t.index_read_more_label, READ_MORE_LABEL_MAX),
+    // v0.11.0
+    related_posts: oneOf(RELATED_POSTS_MODES, t.related_posts, DEFAULT_RELATED_POSTS),
   };
 }
 

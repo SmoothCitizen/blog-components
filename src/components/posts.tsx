@@ -32,6 +32,8 @@ import { postPreviewImage } from "../content/post-image";
 import { readingMinutes } from "../content/reading-time";
 import { LanguageSwitch, type LanguageSwitchEntry } from "./chrome";
 import { PaidPlacementCallout, showPaidPlacement } from "./disclosure";
+import { RelatedPosts } from "./related";
+import type { RelatedLink } from "../content/related";
 
 // A site shape that can resolve a post's URL: its authors (for bylines) plus
 // the default `language` (a post in another language is served under /<lang>/).
@@ -615,10 +617,16 @@ export function PostArticle({
   site,
   theme,
   languageSwitch = [],
+  related = [],
   classPrefix = "",
 }: {
   post: Post;
   site: PostSite;
+  // v0.11.0 — the post's related links (`relatedPosts(post, live, lang)`),
+  // rendered as the "Related posts" section at the end of the article, after
+  // the body (which ends with the author box) and the FAQ block. Default []
+  // renders nothing, so a caller that passes none is unchanged.
+  related?: readonly RelatedLink[];
   // Optional (v0.6.0): `date_format` sets the byline date, and a `pattern` /
   // `pattern_image_key` wraps the title block in a patterned `.post-header`.
   // Absent = the v0.5.0 markup.
@@ -695,6 +703,7 @@ export function PostArticle({
         classPrefix={classPrefix}
       />
       <FaqBlock items={fm.faq} classPrefix={classPrefix} />
+      <RelatedPosts links={related} lang={postLang(post, site.language)} theme={theme} classPrefix={classPrefix} />
     </article>
   );
 }

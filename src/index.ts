@@ -102,6 +102,8 @@ export {
   CONTENT_WIDTH_MAX,
   POST_HEADER_EYEBROW_MAX,
   POST_BACK_LABEL_MAX,
+  RELATED_POSTS_MODES,
+  DEFAULT_RELATED_POSTS,
   POST_META_LAYOUTS,
   DESCRIPTION_STYLES,
   DIVIDER_STYLES,
@@ -182,6 +184,7 @@ export type {
   IndexPreview,
   IndexIntro,
   ReadMoreStyle,
+  RelatedPostsMode,
 } from "./theme/schema";
 export {
   FONT_PAIRS,
@@ -216,7 +219,8 @@ export { derivePalette, contrastRatio, guardAccent, normalizeHex, paletteCssVars
 export { parseSiteConfig, originFor, authorBySlug } from "./site/schema";
 export type { Author, SiteConfig, SiteFeatures, SponsorConfig } from "./site/schema";
 
-export { parseFrontmatter, isValidSlug } from "./content/frontmatter";
+export { parseFrontmatter, parseParentReference, isValidSlug } from "./content/frontmatter";
+export type { ParentReference } from "./content/frontmatter";
 export { isServable, livePosts, paginate } from "./content/visibility";
 export type { PageSlice } from "./content/visibility";
 export { hreflangAlternates } from "./content/hreflang";
@@ -234,7 +238,10 @@ export {
   postsInLanguage,
   defaultBackLabel,
   defaultReadMoreLabel,
+  defaultRelatedHeading,
 } from "./content/languages";
+export { relatedPosts, RELATED_CHILDREN_MAX, RELATED_SIBLINGS_MAX } from "./content/related";
+export type { RelatedLink } from "./content/related";
 export type { Direction } from "./content/languages";
 export type { BodyFormat, FaqItem, HreflangAlternate, Post, PostFrontmatter, PostStatus } from "./content/types";
 export {
@@ -286,6 +293,7 @@ export { pageMetadata, postMetadata, siteMetadata } from "./seo/metadata";
 
 export { htmlAttributes, JsonLd, LanguageSwitch, SiteFooter, SiteHeader, SiteShell, ThemeStyle } from "./components/chrome";
 export type { LanguageSwitchEntry } from "./components/chrome";
+export { RelatedPosts, RELATED_POSTS_HEADING_ID } from "./components/related";
 export { DisclosureBanner, PaidPlacementCallout, SponsorAttribution, showSponsorBanner, showPaidPlacement } from "./components/disclosure";
 export {
   AboutContent,

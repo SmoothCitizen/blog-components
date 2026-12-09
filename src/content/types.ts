@@ -48,6 +48,17 @@
 //   otherBrands     string[], optional (default []) — brands also covered with
 //                   no paid arrangement; named in the disclosure callout
 //                   alongside `paidBrands` when the feature is on.
+//   parent          string, optional (v0.11.0) — on a CHILD post, the slug of
+//                   its parent post on this same blog. The "Related posts"
+//                   section is computed at build time from every post's
+//                   `parent` (`relatedPosts`): a parent lists its live
+//                   children, a child its parent and live siblings. The
+//                   parent's own file never changes when a child is added.
+//   parentUrl       absolute http(s) URL, optional (v0.11.0) — on a child
+//                   whose parent is a page of the business's own site rather
+//                   than a post here; shown as the first related item. Never
+//                   set together with `parent`.
+//   parentTitle     string, required when parentUrl is set — the link text.
 
 import type { PostSchemaVariant } from "../theme/schema";
 
@@ -89,6 +100,12 @@ export interface PostFrontmatter {
   bodyFormat: BodyFormat | null;
   paidBrands: string[];
   otherBrands: string[];
+  // v0.11.0 related posts — the child's parent reference (see the contract
+  // above); null on a parent or standalone post. Optional so a hand-built
+  // frontmatter object written before v0.11.0 still type-checks.
+  parent?: string | null;
+  parentUrl?: string | null;
+  parentTitle?: string | null;
 }
 
 export interface Post {

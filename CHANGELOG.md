@@ -8,6 +8,28 @@ All notable changes to the blog components package. Versions follow
 - **major** — anything a pinned repo must adapt to (a required key, a renamed export,
   a changed file layout, a changed visibility rule).
 
+## [0.11.0] — unreleased
+
+A "Related posts" section at the end of a post, built at build time from the posts' frontmatter.
+Minor: new optional frontmatter keys, one optional theme key, one optional `PostArticle` prop and
+new exports; no key, prop default or export was removed or renamed. Markup is unchanged for a page
+that passes no related links; the stylesheet gains ONE block by default (the byte-compat fixtures
+are compared with exactly that block removed, `test/helpers/related-posts-css.ts`, on top of the
+v0.10.0 wrap rule).
+
+- **Frontmatter** `parent` (the parent post's slug on this blog) or `parentUrl` + `parentTitle`
+  (the business's own page), on a child post. A malformed reference fails the build; new export
+  `parseParentReference` validates the keys for a template with its own frontmatter shape.
+- **`relatedPosts(post, livePosts, siteLanguage)`**: a parent → up to 5 live children; a child →
+  its parent, then up to 3 live siblings; newest first; same language; published only; nothing
+  for a post with neither (never filled with unrelated posts). Exports `RELATED_CHILDREN_MAX`,
+  `RELATED_SIBLINGS_MAX`, type `RelatedLink`.
+- **`RelatedPosts` component** and `PostArticle` prop `related` (default `[]`): a labelled
+  `<nav>` with a localized `<h2>` (`defaultRelatedHeading`) and a list of title links with
+  dates, after the body and the FAQ block. No script.
+- **Theme key `related_posts`**: `"on"` (default) | `"off"`. `RELATED_POSTS_CSS` is emitted
+  unless off; it uses theme tokens only.
+
 ## [0.10.0] — 2026-12-08
 
 Style variants for the repeated post pieces, image previews on the index, an
