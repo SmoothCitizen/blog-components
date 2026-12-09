@@ -132,6 +132,26 @@ export function defaultReadMoreLabel(lang: string | null | undefined): string {
   return READ_MORE_LABELS[baseLang(lang)] ?? READ_MORE_LABELS.en ?? "Read more";
 }
 
+// The "Related posts" section heading (v0.11.0), localized by the post's base
+// language; any other language falls back to English, like the back label.
+const RELATED_HEADINGS: Readonly<Record<string, string>> = {
+  en: "Related posts",
+  es: "Artículos relacionados",
+  ja: "関連記事",
+  fr: "Articles connexes",
+  de: "Ähnliche Beiträge",
+  pt: "Artigos relacionados",
+  it: "Articoli correlati",
+  nl: "Gerelateerde artikelen",
+  zh: "相关文章",
+  ko: "관련 글",
+  ar: "مقالات ذات صلة",
+};
+
+export function defaultRelatedHeading(lang: string | null | undefined): string {
+  return RELATED_HEADINGS[baseLang(lang)] ?? RELATED_HEADINGS.en ?? "Related posts";
+}
+
 // The live posts in one language (newest-first order is preserved from `live`).
 export function postsInLanguage(
   live: readonly Post[],

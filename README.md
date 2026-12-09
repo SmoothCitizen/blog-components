@@ -376,6 +376,47 @@ with every variant on a light and a dark surface and checks it in Chromium (no s
 }
 ```
 
+### v0.11.0 — "Related posts" section (on by default)
+
+A post that belongs to a parent/child group ends with a "Related posts" section, computed at
+BUILD time from the posts' frontmatter, so a parent's file never changes when a child is added:
+
+| Frontmatter key | On | Meaning |
+|---|---|---|
+| `parent` | a child post | The slug of its parent post on this blog. |
+| `parentUrl` + `parentTitle` | a child post | Its parent is a page of the business's own site (absolute http(s) URL + link text). Never set together with `parent`. |
+
+`relatedPosts(post, livePosts, siteLanguage)` returns the links; pass them to `PostArticle`'s
+`related` prop (default `[]` = no section):
+
+- **a parent** lists up to 5 live children, newest first;
+- **a child** lists its parent first (the live post `parent` names, or the business's page),
+  then up to 3 live siblings (same parent), newest first;
+- **anything else** gets no section — it is never filled with unrelated posts.
+
+Only the posts passed in are ever linked (one blog), only `status: "published"` posts, and only
+posts in the page's language (a parent in another language is matched to its translation by
+`translationOf`, or left out). A malformed reference fails the build (`parseParentReference`, also
+exported for a template with its own frontmatter shape).
+
+The section is a `<nav class="related-posts" aria-labelledby="related-posts-heading">` with an
+`<h2>` (localized by the post language: `Related posts`, `Artículos relacionados`, `関連記事`, …;
+`defaultRelatedHeading`) and a plain `<ul>` of title links, each with its date (none for the
+business's page). No script, no images. It renders after the body and the FAQ block — the end of
+the post, so after a generated post's author box (the last element of its body).
+
+| Theme key | Type | Notes |
+|---|---|---|
+| `related_posts` | `"on"` (default) \| `"off"` | `"off"` never renders the section and drops its stylesheet block. |
+
+The stylesheet block (`RELATED_POSTS_CSS`, surface and accent tokens only) is emitted by default, so
+it is the one stylesheet addition for a config that sets no new key.
+
+```tsx
+const live = livePosts(allPosts, new Date());
+<PostArticle post={post} site={site} theme={theme} related={relatedPosts(post, live, site.language)} />
+```
+
 ### Markdown bodies
 
 `MarkdownBody` covers `#`–`###` headings, paragraphs, `- ` lists, `[text](href)` links, `**bold**`,

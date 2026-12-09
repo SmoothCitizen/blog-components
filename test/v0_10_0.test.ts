@@ -36,6 +36,7 @@ import { styleVariantCss } from "../src/theme/variants";
 import { SAMPLE_POSTS, SAMPLE_SITE } from "./fixtures/v0_5_0-sample";
 import { SAMPLE_THEMES_061 } from "./fixtures/v0_6_1-sample";
 import { withoutWrapRule } from "./helpers/wrap-rule";
+import { withoutRelatedPostsCss } from "./helpers/related-posts-css";
 
 const FIXTURE_061: Record<string, string> = JSON.parse(
   readFileSync(new URL("./fixtures/v0_6_1-markup.json", import.meta.url), "utf8"),
@@ -203,7 +204,7 @@ describe("v0.10.0 byte-compatibility", () => {
     it(`${name} theme, v0.10.0 keys at explicit defaults: unchanged`, () => {
       const theme = parseTheme({ ...raw, ...DEFAULTS_0100 });
       const p = theme.class_prefix;
-      expect(withoutWrapRule(themeCss(theme))).toBe(FIXTURE_061[`${name}:themeCss`]);
+      expect(withoutRelatedPostsCss(withoutWrapRule(themeCss(theme)))).toBe(FIXTURE_061[`${name}:themeCss`]);
       for (const page of [1, 2]) {
         expect(html(createElement(PostIndex, { posts, site: sampleSite, theme, page, totalPages: 2, classPrefix: p }))).toBe(
           FIXTURE_061[`${name}:index${page}`],

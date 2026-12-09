@@ -15,6 +15,7 @@ import { contrastRatio, hexToRgb, relativeLuminance, rgbToHsl, AA_CONTRAST } fro
 import { isSafeNavHref, parseTheme } from "../src/theme/schema";
 import { SiteHeader, htmlAttributes } from "../src/components/chrome";
 import { withoutWrapRule } from "./helpers/wrap-rule";
+import { withoutRelatedPostsCss } from "./helpers/related-posts-css";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const read = (name: string) => readFileSync(join(fixtures, name), "utf8");
@@ -42,8 +43,8 @@ const DARK = { bg: "#0f172a", ink: "#e2e8f0", muted: "#94a3b8", line: "#1e293b" 
 
 describe("v0.2.0 byte-compatibility", () => {
   it("themeCss is byte-identical for a v0.2.0 config (full + plain)", () => {
-    expect(withoutWrapRule(themeCss(parseTheme(config020)))).toBe(read("v0_2_0-themecss.txt"));
-    expect(withoutWrapRule(themeCss(parseTheme({ brand_name: "Plain", layout_variant: "journal" })))).toBe(
+    expect(withoutRelatedPostsCss(withoutWrapRule(themeCss(parseTheme(config020))))).toBe(read("v0_2_0-themecss.txt"));
+    expect(withoutRelatedPostsCss(withoutWrapRule(themeCss(parseTheme({ brand_name: "Plain", layout_variant: "journal" }))))).toBe(
       read("v0_2_0-themecss-plain.txt"),
     );
   });

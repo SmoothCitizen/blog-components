@@ -11,6 +11,8 @@ const BODY_FORMATS: readonly BodyFormat[] = ["html", "markdown"];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Site-relative image path only: never an absolute URL, `javascript:` or `data:`.
 const SITE_RELATIVE = /^\/(?!\/)[^\s"'<>]*$/;
+// An absolute http(s) URL with a host: never `javascript:`, `data:` or relative.
+const HTTP_URL = /^https?:\/\/[^\s/"'<>]+(?:\/[^\s"'<>]*)?$/i;
 
 const str = (value: unknown): string | null => {
   if (value instanceof Date) return value.toISOString();
@@ -97,5 +99,34 @@ export function parseFrontmatter(raw: Record<string, unknown>, slug: string): Po
     bodyFormat: BODY_FORMATS.find((v): v is BodyFormat => v === bodyFormat) ?? null,
     paidBrands: strList(raw.paidBrands),
     otherBrands: strList(raw.otherBrands),
+    // Only present on a child post, so a post without them parses exactly as
+    // in v0.10.0.
+    ...parseParentReference(raw, slug),
   };
+}
+
+export type ParentReference = { parent: string } | { parentUrl: string; parentTitle: string } | Record<string, never>;
+
+// v0.11.0 related posts — a child's parent reference. A malformed reference
+// fails the build loudly (like a cover image without alt text): a wrong one
+// would silently link a reader somewhere unintended. Exported so a template
+// with its own frontmatter shape validates the keys exactly the same way.
+export function parseParentReference(raw: Record<string, unknown>, slug: string): ParentReference {
+  const parent = str(raw.parent);
+  const parentUrl = str(raw.parentUrl);
+  const parentTitle = str(raw.parentTitle);
+  if (parent && parentUrl) {
+    throw new Error(`[post] '${slug}' sets both parent and parentUrl (a child has ONE parent)`);
+  }
+  if (parent && !isValidSlug(parent)) {
+    throw new Error(`[post] '${slug}' has parent '${parent}', which is not a post slug`);
+  }
+  if (parentUrl && !HTTP_URL.test(parentUrl)) {
+    throw new Error(`[post] '${slug}' parentUrl must be an absolute http(s) URL`);
+  }
+  if (parentUrl && !parentTitle) {
+    throw new Error(`[post] '${slug}' sets parentUrl without parentTitle (the link needs text)`);
+  }
+  if (parent) return { parent };
+  return parentUrl && parentTitle ? { parentUrl, parentTitle } : {};
 }
